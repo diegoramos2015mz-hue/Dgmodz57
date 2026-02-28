@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFH4X VT</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#0f0f0f,#1a1a1a);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* LOGIN */
+#loginBox{
+    background:#111;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 0 25px #00ffcc;
+    text-align:center;
+}
+
+input{
+    padding:10px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+#loginBtn{
+    background:#00ffcc;
+}
+
+/* PANEL */
+#panel{
+    display:none;
+    width:350px;
+    background:#111;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 25px #00ffcc;
+    position:relative;
+}
+
+h2{
+    text-align:center;
+    color:#00ffcc;
+}
+
+.tabBtns{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.tabBtns button{
+    flex:1;
+    margin:2px;
+    background:#222;
+    color:white;
+}
+
+.tabBtns button.active{
+    background:#00ffcc;
+    color:black;
+}
+
+.tab{
+    display:none;
+}
+
+.tab.active{
+    display:block;
+}
+
+.sliderBox{
+    margin:10px 0;
+}
+
+input[type=range]{
+    width:100%;
+}
+
+.toggle{
+    background:#333;
+    color:white;
+    width:100%;
+    margin:5px 0;
+}
+
+.toggle.active{
+    background:#00ffcc;
+    color:black;
+}
+
+#injectBtn{
+    width:100%;
+    background:#ff0055;
+    color:white;
+    margin-top:10px;
+}
+
+#injectBtn.injecting{
+    background:orange;
+}
+
+#injectBtn.success{
+    background:green;
+}
+
+#hideBtn{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:#333;
+    color:white;
+    font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+    <h2>Login FFH4X VT</h2>
+    <input type="password" id="password" placeholder="Digite a senha">
+    <br>
+    <button id="loginBtn">Entrar</button>
+    <p id="loginError" style="color:red;"></p>
+</div>
+
+<!-- PAINEL -->
+<div id="panel">
+    <button id="hideBtn">Esconder</button>
+    <h2>FFH4X VT</h2>
+
+    <!-- Abas -->
+    <div class="tabBtns">
+        <button class="tabBtn active" data-tab="aimbot">Aimbot</button>
+        <button class="tabBtn" data-tab="visual">Visual</button>
+        <button class="tabBtn" data-tab="misc">Misc</button>
+    </div>
+
+    <!-- Aimbot -->
+    <div class="tab active" id="aimbot">
+        <button class="toggle">Ativar Aimbot</button>
+        <div class="sliderBox">
+            <label>Cabeça</label>
+            <input type="range" min="0" max="100" class="control">
+        </div>
+        <div class="sliderBox">
+            <label>Pescoço</label>
+            <input type="range" min="0" max="100" class="control">
+        </div>
+        <div class="sliderBox">
+            <label>Peito</label>
+            <input type="range" min="0" max="100" class="control">
+        </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="tab" id="visual">
+        <button class="toggle">ESP Linha</button>
+        <button class="toggle">ESP Caixa</button>
+        <button class="toggle">Mostrar Vida</button>
+    </div>
+
+    <!-- Misc -->
+    <div class="tab" id="misc">
+        <button class="toggle">No Recoil</button>
+        <button class="toggle">Speed Boost</button>
+        <button class="toggle">Pulo Alto</button>
+    </div>
+
+    <button id="injectBtn">Injetar</button>
+</div>
+
+<script>
+const loginBtn = document.getElementById("loginBtn");
+const loginBox = document.getElementById("loginBox");
+const panel = document.getElementById("panel");
+const passwordInput = document.getElementById("password");
+const loginError = document.getElementById("loginError");
+const injectBtn = document.getElementById("injectBtn");
+const controls = document.querySelectorAll(".control");
+const hideBtn = document.getElementById("hideBtn");
+const toggles = document.querySelectorAll(".toggle");
+const tabBtns = document.querySelectorAll(".tabBtn");
+const tabs = document.querySelectorAll(".tab");
+
+let injected = false;
+
+// LOGIN
+loginBtn.onclick = function(){
+    if(passwordInput.value === "dgmodvip98"){
+        loginBox.style.display = "none";
+        panel.style.display = "block";
+    } else {
+        loginError.innerText = "Senha incorreta!";
+    }
+}
+
+// TABS
+tabBtns.forEach(btn=>{
+    btn.onclick = function(){
+        tabBtns.forEach(b=>b.classList.remove("active"));
+        tabs.forEach(t=>t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+    }
+});
+
+// TOGGLE
+toggles.forEach(btn=>{
+    btn.onclick = function(){
+        btn.classList.toggle("active");
+        resetInject();
+    }
+});
+
+// SLIDERS
+controls.forEach(control=>{
+    control.addEventListener("input", resetInject);
+});
+
+// INJETAR (SIMULAÇÃO)
+injectBtn.onclick = function(){
+    if(injected) return;
+    injectBtn.innerText = "Injetando código...";
+    injectBtn.classList.add("injecting");
+
+    setTimeout(()=>{
+        injectBtn.innerText = "Códigos injetados com sucesso";
+        injectBtn.classList.remove("injecting");
+        injectBtn.classList.add("success");
+        injected = true;
+    },5000);
+};
+
+function resetInject(){
+    injectBtn.innerText = "Injetar";
+    injectBtn.classList.remove("success");
+    injected = false;
+}
+
+// ESCONDER
+hideBtn.onclick = function(){
+    panel.style.display = "none";
+    setTimeout(()=> panel.style.display = "block",2000);
+}
+</script>
+
+</body>
+</html>
